@@ -91,12 +91,14 @@ off-centre a piece still switches.
   0.15 mm printed ~0.1–0.2 mm loose). Sensor lies face up, flush with the deck top, so it
   touches the underside of the 3 mm top sheet. Leads bend straight down through a slot
   on the pocket's -y side.
-- MCP23017 module (CJMCU-2317, 26.7 × 21.5 mm, no mounting holes) snaps into two clips
-  under the deck, centred in the a1–b2 bay, long side along x, 5 mm below the deck. Clips
-  grip only the middle of its short edges (the long edges carry the pins): a 1 mm flexible
-  arm with a 0.5 mm hook, and two stops that touch the board 1 mm in from its edge. Mount
-  it labels-out so you can read the pins; check no part on the deck-facing side sits within
-  1 mm of the short edges at the middle.
+- MCP23017 module (CJMCU-2317, 26.7 × 21.5 mm, no mounting holes) snaps in under the deck,
+  centred in the a1–b2 bay, long side along x, 5 mm below the deck. It is held at its short
+  edges only (the long edges carry the pins): two 1.2 mm flexible arms per edge, 5.5 mm
+  either side of the middle, 0.1 mm inside the board edge so they pinch, each with a hook
+  reaching 0.9 mm over the board and a 2.5 mm lead-in ramp; plus three stops per edge that
+  touch the board 1.25 mm in from its edge. The deck windows over the arms stay solid. Mount
+  it labels-out so you can read the pins; check no part on either face sits within 1.25 mm
+  of the short edges (the corner pin columns are close).
 - **Pull-up comb**: a slotted bar hanging from the deck just north of the module
   (y = 59–61). Solder the 16 10 kΩ resistors into the module's input holes from its label
   side before clipping it in, bodies lying north past its edge in two layers: outer-row pins
@@ -122,7 +124,9 @@ off-centre a piece still switches.
 - **Bus junction: WAGO 221-413 lever connectors** (in from the previous tile / Pico, out to
   the next tile, one tap into this tile). 5 holders hang below the wire layer on the
   y = 120 band, levers facing down: 5V, GND, 3V3 in the c3–d4 bay, SDA, SCL in the a3–b4
-  bay. Each slot has a stop and a 0.5 mm snap lip; if a lip catches an outer lever, trim it.
+  bay. Each slot is held on 3 sides: two side walls and a back post (the face opposite the wire
+  entries), each with a stop and a 1.25 mm snap lip; if a lip catches an outer lever, trim it.
+  The 5 mm back posts sit 5 mm east of centre, so the x = 120 trunk passes the middle WAGO.
   A 221's 3 wire slots are all on one face: turn every WAGO so they face the north wall.
   Wires heading south pass over the WAGO, between it and the deck.
   Bus IN through the north-wall notch at x = 120, OUT through the east-wall notch at

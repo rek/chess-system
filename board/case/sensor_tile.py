@@ -15,8 +15,9 @@
 #     works in any corner, rotated)
 #   notches at the deck side of walls and ribs: wires pass between bays and tiles
 #   wire clips along 3 trunk routes (see WIRE_CLIPS) hold the wiring against the deck
-#   two snap clips in the a1-b2 bay hold the MCP23017 module (CJMCU-2317)
-#   5 WAGO 221-413 holders (rows at y = 120) for the bus junction to the next tile
+#   four snap arms in the a1-b2 bay hold the MCP23017 module (CJMCU-2317)
+#   5 WAGO 221-413 holders (rows at y = 120) for the bus junction to the next tile,
+#     held on 3 sides: two side walls and a back clip
 #   a comb north of the module that holds the far legs of the 16 pull-up resistors
 import os
 import FreeCAD as App, Part, Mesh, MeshPart
@@ -57,14 +58,18 @@ WIRE_CLIPS = ([(40, y, "y") for y in (72, 94, 106, 134)] +
 
 # MCP23017 module (CJMCU-2317, 26.7 x 21.5 mm, no mounting holes) snaps in under the deck,
 # centred in the a1-b2 bay, long side along x. Pins run along both long edges, so it is held
-# only at the middle of its two short edges: a flexible arm with a hook, plus two small stops
-# that set the gap to the deck. These sit on the solid deck band along y = 40.
+# at its two short edges: two flexible arms with hooks each, plus three small stops
+# that set the gap to the deck. The four deck windows around the module stay solid,
+# so every arm hangs from a continuous plate.
 MOD_X, MOD_Y = 26.7, 21.5     # module size
+MOD_SPAN = 26.5               # gap between the two clip arms: 0.2 under the module, so they pinch
 MOD_C    = (40.0, 40.0)       # centre (tile coordinates, a1 corner = 0,0)
 MOD_GAP  = 5.0                # deck underside to module face (room for chip / solder joints)
 PCB_T    = 1.6
-ARM_W, ARM_T = 3.0, 1.0       # snap arm width (y) and thickness (x)
-HOOK     = 0.5                # how far the hook reaches over the board edge
+ARM_W, ARM_T = 3.5, 1.2       # snap arm width (y) and thickness (x)
+ARM_OFF  = 5.5                # two arms per short edge, this far either side of the centre line (y)
+HOOK     = 1.0                # how far the hook reaches in from the arm face (0.9 over the board)
+HOOK_H   = 2.5                # hook lead-in ramp height, below the board
 STOP_IN  = 1.0                # stops touch the board only this far in from its edge
 
 # WAGO 221-413 lever connectors (18.8 x 18.6 x 8.4 mm) for the bus junction where a tile
@@ -72,11 +77,21 @@ STOP_IN  = 1.0                # stops touch the board only this far in from its 
 # They hang BELOW the wire layer, levers facing the table so they can be opened from below,
 # in rows along the solid deck band at y = 120 (wire entries face north/south):
 #   row of 3 in the c3-d4 bay (5V, GND, 3V3), row of 2 in the a3-b4 bay (SDA, SCL).
-# Each WAGO sits between two thin walls with a stop (top) and a snap lip (bottom).
+# Each WAGO sits between two thin walls with a stop (top) and a snap lip (bottom). The walls
+# run down to the table plane and the lip is a wedge off them, backed all the way down, so
+# nothing hangs in the air under it; the bays are line to line, so the WAGO presses in.
+# A back clip (a post with the same stop and lip) holds its back end, the face opposite the
+# wire entries (south), so it can't slide or rock: wires pushed in press it against the post.
 WAGO_W, WAGO_D, WAGO_H = 18.8, 18.6, 8.4
 WAGO_ROWS = [(120.0, 3), (40.0, 2)]       # (row centre x, count), all at y = 120
 WAGO_Z0  = 0.6                            # bottom of the WAGO (lever face), above the table
-WALL_T, WALL_L = 1.0, 5.0                 # wall thickness (x) and length (y, on the 6 mm band)
+WAGO_CLR = 0.0                            # bay clearance per side (0: the WAGO presses in)
+WALL_T, WALL_L = 1.6, 10.0                # wall thickness (x) and length (y, centred on y = 120)
+STOP = 2.0                                # top stop size (x and z), 45 deg slope
+LIP_OUT, LIP_Z, LIP_TIP_Z = 1.25, 1.0, 0.85   # snap lip: reach into the bay, flat at the wall, tip
+BACK_W, BACK_T = 5.0, 1.6                 # back clip post: width (x), thickness (y)
+BACK_DX  = 5.0                            # post centre this far east of the bay centre: clears the
+                                          # x = 120 wire trunk that runs over the middle WAGO
 
 # Pull-up comb. The 16 10k resistors are soldered into the module's input holes from its
 # label side before it clips in, bodies lying north past its north edge in 2 layers
@@ -109,22 +124,31 @@ for k in BOLT_AT:   # bolt pads, full height so they print without overhangs
               box(k - PAD_W / 2, SIZE - WALL - PAD_T, 0, PAD_W, PAD_T, deck_z),
               box(WALL, k - PAD_W / 2, 0, PAD_T, PAD_W, deck_z),
               box(SIZE - WALL - PAD_T, k - PAD_W / 2, 0, PAD_T, PAD_W, deck_z)]
-# module clips: for each short edge, an arm + hook and two stops either side of it
-def hook(xe, inward):
+# module clips: for each short edge, two arms + hooks, a stop outside each arm and one in the middle
+def hook(xe, inward, cy):
     zb = deck_z - MOD_GAP - PCB_T - 0.15            # just below the module's far face
-    pts = [V(xe, MOD_C[1] - ARM_W / 2, zb), V(xe + inward * HOOK, MOD_C[1] - ARM_W / 2, zb),
-           V(xe, MOD_C[1] - ARM_W / 2, zb - 1.5), V(xe, MOD_C[1] - ARM_W / 2, zb)]
+    pts = [V(xe, cy - ARM_W / 2, zb), V(xe + inward * HOOK, cy - ARM_W / 2, zb),
+           V(xe, cy - ARM_W / 2, zb - HOOK_H), V(xe, cy - ARM_W / 2, zb)]
     return Part.Face(Part.makePolygon(pts)).extrude(V(0, ARM_W, 0))
+CLIP_ROOF = []      # (x0, y0, dx, dy) deck footprints clips hang from: windows over them stay solid
 for side in (-1, 1):
-    xe = MOD_C[0] + side * (MOD_X / 2 + 0.15)       # board edge + clearance
+    xe = MOD_C[0] + side * MOD_SPAN / 2             # arm face, 0.1 inside the module edge
     inward = -side
     zb = deck_z - MOD_GAP - PCB_T - 0.15
     arm_x0 = xe if side > 0 else xe - ARM_T
-    walls.append(box(arm_x0, MOD_C[1] - ARM_W / 2, zb - 1.5, ARM_T, ARM_W, deck_z - (zb - 1.5)))
-    walls.append(hook(xe, inward))
     sx0 = xe - STOP_IN - 0.15 if side > 0 else xe
-    for y0 in (MOD_C[1] - ARM_W / 2 - 0.3 - 1.4, MOD_C[1] + ARM_W / 2 + 0.3):
+    for k in (-1, 1):                               # two arms per edge
+        cy = MOD_C[1] + k * ARM_OFF
+        walls.append(box(arm_x0, cy - ARM_W / 2, zb - HOOK_H, ARM_T, ARM_W, deck_z - (zb - HOOK_H)))
+        walls.append(hook(xe, inward, cy))
+        # outer stop beside each arm
+        y0 = cy + k * (ARM_W / 2 + 0.3) - (1.4 if k < 0 else 0)
         walls.append(box(sx0, y0, deck_z - MOD_GAP, STOP_IN + 0.15, 1.4, MOD_GAP))
+        # both hang from the deck: the deck window over them has to stay solid
+        CLIP_ROOF.append((min(arm_x0, sx0), min(cy - ARM_W / 2, y0),
+                          max(arm_x0 + ARM_T, sx0 + STOP_IN + 0.15) - min(arm_x0, sx0),
+                          max(cy + ARM_W / 2, y0 + 1.4) - min(cy - ARM_W / 2, y0)))
+    walls.append(box(sx0, MOD_C[1] - 0.7, deck_z - MOD_GAP, STOP_IN + 0.15, 1.4, MOD_GAP))   # middle stop
 def wire_clip(cx, cy, along):
     """Two posts either side of a channel running along `along`, lips at the free end."""
     parts = []
@@ -153,22 +177,40 @@ for cx, cy, along in WIRE_CLIPS:
 def prism_xz(pts_xz, y0, length):
     pts = [V(x, y0, z) for x, z in pts_xz] + [V(pts_xz[0][0], y0, pts_xz[0][1])]
     return Part.Face(Part.makePolygon(pts)).extrude(V(0, length, 0))
+def prism_yz(pts_yz, x0, length):
+    pts = [V(x0, y, z) for y, z in pts_yz] + [V(x0, pts_yz[0][0], pts_yz[0][1])]
+    return Part.Face(Part.makePolygon(pts)).extrude(V(length, 0, 0))
 def wago_row(cx, n):
     parts = []
-    pitch = WAGO_W + 0.3 + WALL_T
+    pitch = WAGO_W + 2 * WAGO_CLR + WALL_T
     x_first = cx - (n * pitch + WALL_T) / 2        # left face of the first wall
     y0 = 120.0 - WALL_L / 2
     zt = WAGO_Z0 + WAGO_H + 0.3                    # WAGO base face (deck side)
+    # the deck windows cut 1 mm into the deck over the wall ends, which would leave a flat
+    # ceiling there: chamfer it at 45 deg so it prints without support
+    zc = deck_z - 1                                # window floor over the wall ends
+    ch = WALL_L / 2 - BAND                         # exposed strip at each end (2 mm)
     for w in range(n + 1):
         xw = x_first + w * pitch                   # this wall spans xw .. xw + WALL_T
-        parts.append(box(xw, y0, WAGO_Z0, WALL_T, WALL_L, deck_z - WAGO_Z0))
+        parts.append(prism_yz([(y0, 0), (y0, zc - ch), (y0 + ch, zc), (y0 + ch, deck_z),
+                               (y0 + WALL_L - ch, deck_z), (y0 + WALL_L - ch, zc),
+                               (y0 + WALL_L, zc - ch), (y0 + WALL_L, 0)], xw, WALL_T))
         for face, d in ((xw + WALL_T, 1), (xw, -1)):          # +x face, -x face
             if (d > 0 and w == n) or (d < 0 and w == 0):
                 continue                                      # outer faces: no WAGO there
             # stop: flat on the table side at zt, 45 deg slope towards the deck
-            parts.append(prism_xz([(face, zt), (face + d * 1.5, zt), (face, zt + 1.5)], y0, WALL_L))
-            # snap lip: flat towards the deck at WAGO_Z0 + 1.4, sloped towards the table
-            parts.append(prism_xz([(face, WAGO_Z0 + 1.4), (face + d * 0.5, WAGO_Z0 + 1.4), (face, WAGO_Z0)], y0, WALL_L))
+            parts.append(prism_xz([(face, zt), (face + d * STOP, zt), (face, zt + STOP)], y0, WALL_L))
+            # snap lip: wedge off the wall face, underside sloping back to the table plane
+            # (nothing hangs under it) and a flat row face at LIP_Z the WAGO snaps behind
+            parts.append(prism_xz([(face, LIP_Z), (face + d * LIP_OUT, LIP_TIP_Z), (face, 0)], y0, WALL_L))
+    # back clip per bay: post at the WAGO's back face, full height, same stop and lip facing north
+    yb = 120.0 - WAGO_D / 2                        # WAGO back face
+    for w in range(n):
+        bx0 = x_first + w * pitch + WALL_T + WAGO_CLR + WAGO_W / 2 + BACK_DX - BACK_W / 2
+        parts.append(box(bx0, yb - BACK_T, 0, BACK_W, BACK_T, deck_z))
+        parts.append(prism_yz([(yb, zt), (yb + STOP, zt), (yb, zt + STOP)], bx0, BACK_W))
+        parts.append(prism_yz([(yb, LIP_Z), (yb + LIP_OUT, LIP_TIP_Z), (yb, 0)], bx0, BACK_W))
+        CLIP_ROOF.append((bx0, yb - BACK_T, BACK_W, BACK_T))
     return parts
 for cx, n in WAGO_ROWS:
     walls += wago_row(cx, n)
@@ -192,6 +234,10 @@ for i in range(N):
             for sy in (-1, 1):
                 x0 = cx + ARM / 2 if sx > 0 else cx - ARM / 2 - win
                 y0 = cy + ARM / 2 if sy > 0 else cy - ARM / 2 - win
+                # the module clips hang from the deck: leave its window solid over them
+                if any(x0 < rx + rdx and rx < x0 + win and y0 < ry + rdy and ry < y0 + win
+                       for rx, ry, rdx, rdy in CLIP_ROOF):
+                    continue
                 cuts.append(box(x0, y0, deck_z - 1, win, win, DECK + 2))
 
 # wire notches: middle of each wall/rib segment (one per bay side)
@@ -226,7 +272,7 @@ Mesh.Mesh(MeshPart.meshFromShape(Shape=tile, LinearDeflection=0.02, AngularDefle
 #   sensor_tile_wago_coupon: the row of 3 WAGO holders: WAGO snap and lever clearance
 for name, (x0, y0, x1, y1) in (("sensor_tile_coupon", (0, 0, 42, 42)),
                                ("sensor_tile_module_coupon", (23, 25, 57.5, 66)),
-                               ("sensor_tile_wago_coupon", (86, 113, 154, 127))):
+                               ("sensor_tile_wago_coupon", (86, 107, 154, 127))):
     c = tile.common(box(x0, y0, 0, x1 - x0, y1 - y0, HEIGHT)).removeSplitter()
     assert c.isValid() and len(c.Solids) == 1, name
     c.exportStep(os.path.join(OUT, name + ".step"))

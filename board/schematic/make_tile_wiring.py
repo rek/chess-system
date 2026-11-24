@@ -40,7 +40,7 @@ def gp_x(sq):
 WIRE_CLIPS = ([(40, y, "y") for y in (72, 94, 106, 134)] +
               [(120, y, "y") for y in (26, 54, 66, 94, 106, 134)] +
               [(x, 40, "x") for x in (62, 72, 88, 100, 110)])
-WAGO_X = {"5V": 99.9, "GND": 120.0, "3V3": 140.1, "SDA": 29.95, "SCL": 50.05}
+WAGO_X = {"5V": 99.6, "GND": 120.0, "3V3": 140.4, "SDA": 29.8, "SCL": 50.2}   # bay centres (sensor_tile.py)
 WCOL = {"5V": RED, "GND": BLK, "3V3": ORG, "SDA": BLU, "SCL": GRN}
 LEG = {}
 for i, sq in enumerate(squares):
@@ -71,9 +71,11 @@ def base(title, sub):
     for nm, wx in WAGO_X.items():
         rect(wx - 9.4, 110.7, wx + 9.4, 129.3, "#fff1db", "#c47a00", 1.5)
         text(wx, 113, f"WAGO {nm}", 10, WCOL[nm], bold=True)
+        rect(wx + 2.5, 109.1, wx + 7.5, 110.7, "#555", "#000")       # back clip post, 5 mm east
     rect(MX0, MY0, MX1, MY1, "#cfe8ff", "#1f77b4", 2)
-    for xe in (MX0 - 0.6, MX1 + 0.6):
-        rect(xe - 0.6, 38.5, xe + 0.6, 41.5, "#555", "#000")
+    for xa in (25.55, 53.25):                                     # snap arms, 2 per short edge
+        for cy in (34.5, 45.5):
+            rect(xa, cy - 1.75, xa + 1.2, cy + 1.75, "#555", "#000")
     for xk in PIN_X:
         for yy in (NORTH - 1.3, NORTH - 3.84, MY0 + 1.3):
             o.append(f'<circle cx="{X(xk):.1f}" cy="{Y(yy):.1f}" r="1.6" fill="white" stroke="#1f77b4" stroke-width="0.6"/>')
