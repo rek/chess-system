@@ -132,7 +132,8 @@ off-centre a piece still switches.
   Bus IN through the north-wall notch at x = 120, OUT through the east-wall notch at
   y = 120. Those meet the next tile's notches when the 4 tiles are rotated round the board
   centre. The last tile has no OUT, so 2-pin WAGOs do there.
-- Wire clips: 15 pairs of flexible posts on the solid deck bands, forming 3.6 mm channels
+- Wire clips: 15 pairs of 1.6 × 6 mm posts on the solid deck bands, flared 45° at the deck
+  (1.5 mm, outer side and ends) on a solid deck patch, forming 3.6 mm channels
   with lips (1 mm gap) that hold a pressed-in bundle. They line 3 trunks: x = 40 (a/b
   columns, rows 3–4, down to the module), x = 120 (c/d columns) and y = 40 (from x = 120
   through the centre rib to the module). See the wiring map.
@@ -150,8 +151,9 @@ off-centre a piece still switches.
   - `sensor_tile_coupon`: one corner square. Check a sensor sits snug and flush.
   - `sensor_tile_module_coupon`: module clips + pull-up comb. Check the module snaps in and
     a resistor's leg drops into a comb slot.
-  - `sensor_tile_wago_coupon`: the row of 3 WAGO holders. Check a WAGO snaps in and stays put
-    while you open its levers.
+  - `sensor_tile_wago_coupon`: the row of 3 WAGO holders (bays 0.3 mm under the WAGO width)
+    and the wire clip south of them. Check a WAGO snaps in and stays put while you open its
+    levers, and the clip takes a bundle without snapping.
 - Print upside down (deck on the bed): flat top, no supports. Turn on elephant-foot
   compensation in the slicer, or the first layers squeeze the pocket openings and the
   sensors won't sit flush.
